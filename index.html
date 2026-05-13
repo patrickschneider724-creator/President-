@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Road to the White House</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  /* =========================================================
+     THEME & RESET
+     ========================================================= */
+  :root {
+    --bg-0: #0a0e1a;
+    --bg-1: #131829;
+    --bg-2: #1c2238;
+    --panel: rgba(20, 26, 46, 0.85);
+    --panel-border: rgba(255, 255, 255, 0.08);
+    --text: #f5f7fb;
+    --text-dim: #9aa3b8;
+    --gold: #f5c542;
+    --gold-2: #ffd966;
+    --good: #34c77a;
+    --bad: #ef4f4f;
+    --neutral: #5f9bff;
+    --party: #888;
+    --party-2: #888;
+    --party-glow: rgba(255, 255, 255, 0.18);
+    --dem: #2563eb;
+    --dem-2: #60a5fa;
+    --rep: #dc2626;
+    --rep-2: #f87171;
+    --shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6),
+              0 12px 24px -10px rgba(0, 0, 0, 0.5);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --easing: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(37, 99, 235, 0.12), transparent 50%),
+      radial-gradient(ellipse at 80% 100%, rgba(220, 38, 38, 0.10), transparent 50%),
+      linear-gradient(180deg, var(--bg-0), var(--bg-1) 60%, var(--bg-2));
+    background-attachment: fixed;
+    min-height: 100vh;
+    overflow-x: hidden;
+    line-height: 1.5;
+  }
+
+  body.party-rep {
+    --party: var(--rep);
+    --party-2: var(--rep-2);
+    --party-glow: rgba(220, 38, 38, 0.35);
+  }
+  body.party-dem {
+    --party: var(--dem);
+    --party-2: var(--dem-2);
+    --party-glow: rgba(37, 99, 235, 0.35);
+  }
+
+  h1, h2, h3 { font-family: 'Playfair Display', serif; letter-spacing: 0.5px; margin: 0; }
+  button { font-family: inherit; }
+
+  /* Decorative stars background */
+  .stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(1.5px 1.5px at 20% 30%, rgba(255,255,255,0.6), transparent),
+      radial-gradient(1px 1px at 75% 20%, rgba(255,255,255,0.5), transparent),
+      radial-gradient(1.5px 1.5px at 60% 80%, rgba(255,255,255,0.4), transparent),
+      radial-gradient(1px 1px at 30% 70%, rgba(255,255,255,0.5), transparent),
+      radial-gradient(1.5px 1.5px at 90% 60%, rgba(255,255,255,0.3), transparent),
+      radial-gradient(1px 1px at 15% 90%, rgba(255,255,255,0.4), transparent);
+    background-size: 800px 800px;
+    opacity: 0.4;
+    z-index: 0;
+  }
+
+  /* =========================================================
+     LAYOUT
+     ========================================================= */
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 24px 64px;
+  }
+
+  .screen {
+    display: none;
+    animation: fadeInUp 0.5s var(--easing) both;
+  }
+  .screen.active { display: block; }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes pop {
+    0%   { transform: scale(0.92); opacity: 0; }
+    60%  { transform: scale(1.04); opacity: 1; }
+    100% { transform: scale(1); }
+  }
+
+  /* =========================================================
+     TITLE SCREEN
+     ========================================================= */
+  .title-hero {
+    text-align: center;
+    padding: 40px 16px 32px;
+  }
+  .title-eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 6px;
+    font-size: 12px;
+    color: var(--gold);
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+  .title-main {
+    font-size: clamp(40px, 6vw, 72px);
+    line-height: 1.05;
+    background: linear-gradient(180deg, #ffffff 30%, #c9d2ea 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 8px 30px rgba(0,0,0,0.4);
+  }
+  .title-sub {
+    color: var(--text-dim);
+    margin-top: 16px;
+    font-size: 16px;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .candidates {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 36px;
+  }
+  .candidate-card {
+    position: relative;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius);
+    padding: 28px;
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.3s var(--easing), border-color 0.3s var(--easing), box-shadow 0.3s var(--easing);
+    backdrop-filter: blur(8px);
+  }
+  .candidate-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--accent, transparent), transparent 60%);
+    opacity: 0.16;
+    transition: opacity 0.3s var(--easing);
+  }
+  .candidate-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,0.5), 0 0 0 1px var(--accent);
+  }
+  .candidate-card:hover::before { opacity: 0.30; }
+
+  .candidate-card.rep { --accent: var(--rep); }
+  .candidate-card.dem { --accent: var(--dem); }
+
+  .candidate-emblem {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), rgba(255,255,255,0.1));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 900;
+    color: #fff;
+    margin-bottom: 18px;
+    box-shadow: 0 12px 30px -10px var(--accent);
+    position: relative;
+    z-index: 1;
+  }
+  .candidate-party {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: var(--accent);
+    font-weight: 700;
+    position: relative;
+    z-index: 1;
+  }
+  .candidate-name {
+    font-size: 28px;
+    margin: 6px 0 8px;
+    position: relative;
+    z-index: 1;
+  }
+  .candidate-tag {
+    color: var(--text-dim);
+    font-size: 14px;
+    position: relative;
+    z-index: 1;
+    margin-bottom: 18px;
+  }
+  .candidate-traits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    position: relative;
+    z-index: 1;
+  }
+  .trait {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: #d2d8ea;
+  }
+
+  /* =========================================================
+     HUD (stats + progress)
+     ========================================================= */
+  .hud {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 20px;
+    align-items: center;
+    margin-bottom: 28px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius);
+    padding: 16px 22px;
+    backdrop-filter: blur(8px);
+  }
+  .hud-candidate {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .hud-emblem {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--party), rgba(255,255,255,0.08));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    color: #fff;
+    box-shadow: 0 6px 18px -6px var(--party-glow);
+  }
+  .hud-name { font-weight: 700; }
+  .hud-name-line { font-size: 16px; }
+  .hud-party-line {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--party-2);
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .stat {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+  }
+  .stat-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-dim);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .stat-value {
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    transition: color 0.4s var(--easing);
+  }
+  .stat-bar {
+    height: 4px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .stat-bar > span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--party), var(--party-2));
+    transition: width 0.6s var(--easing);
+    border-radius: inherit;
+  }
+  .stat-delta {
+    font-size: 11px;
+    font-weight: 700;
+    opacity: 0;
+    transition: opacity 0.4s var(--easing), transform 0.4s var(--easing);
+    transform: translateY(-4px);
+  }
+  .stat-delta.show { opacity: 1; transform: translateY(0); }
+  .stat-delta.up { color: var(--good); }
+  .stat-delta.down { color: var(--bad); }
+
+  .stage-pill {
+    text-align: right;
+  }
+  .stage-pill-top {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+  }
+  .stage-pill-bottom {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--gold);
+  }
+
+  /* Progress steps */
+  .progress {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 auto 28px;
+    padding: 0 8px;
+    gap: 6px;
+  }
+  .progress-step {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .progress-dot {
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    border: 2px solid rgba(255,255,255,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--text-dim);
+    transition: all 0.4s var(--easing);
+  }
+  .progress-step.done .progress-dot {
+    background: linear-gradient(135deg, var(--party), var(--party-2));
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 6px 18px -8px var(--party-glow);
+  }
+  .progress-step.current .progress-dot {
+    background: rgba(255,255,255,0.05);
+    color: #fff;
+    border-color: var(--party);
+    box-shadow: 0 0 0 4px var(--party-glow);
+    animation: pulse 2s var(--easing) infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 var(--party-glow); }
+    50%      { box-shadow: 0 0 0 8px transparent; }
+  }
+  .progress-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .progress-step.current .progress-label,
+  .progress-step.done .progress-label {
+    color: var(--text);
+  }
+  .progress-line {
+    flex: 0 0 24px;
+    height: 2px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 2px;
+  }
+  .progress-line.filled {
+    background: linear-gradient(90deg, var(--party), var(--party-2));
+  }
+
+  /* =========================================================
+     DECISION SCREEN
+     ========================================================= */
+  .stage-panel {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius);
+    padding: 32px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(10px);
+    overflow: hidden;
+    position: relative;
+  }
+  .stage-panel::before {
+    content: "";
+    position: absolute;
+    top: -1px; left: -1px; right: -1px;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--party), transparent);
+    opacity: 0.7;
+  }
+  .stage-tag {
+    display: inline-block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: var(--party-2);
+    background: var(--party-glow);
+    padding: 5px 12px;
+    border-radius: 99px;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+  .event-title {
+    font-size: clamp(26px, 3.6vw, 38px);
+    line-height: 1.15;
+    margin-bottom: 14px;
+    color: #fff;
+  }
+  .event-body {
+    color: #c8cfe1;
+    font-size: 16px;
+    margin-bottom: 26px;
+    max-width: 720px;
+  }
+
+  .choices {
+    display: grid;
+    gap: 14px;
+  }
+  .choice {
+    text-align: left;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: var(--text);
+    padding: 18px 20px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.25s var(--easing);
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    width: 100%;
+  }
+  .choice:hover:not(:disabled) {
+    transform: translateY(-2px);
+    background: rgba(255,255,255,0.06);
+    border-color: var(--party);
+    box-shadow: 0 12px 24px -12px var(--party-glow);
+  }
+  .choice:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+  .choice-letter {
+    flex-shrink: 0;
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--party), var(--party-2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 14px;
+    color: #fff;
+  }
+  .choice-text {
+    flex: 1;
+    font-size: 15px;
+    line-height: 1.45;
+    font-weight: 500;
+  }
+  .choice.selected {
+    border-color: var(--party);
+    background: var(--party-glow);
+  }
+
+  /* Result feedback after choice */
+  .result-card {
+    margin-top: 24px;
+    padding: 22px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: var(--radius-sm);
+    border-left: 4px solid var(--party);
+    animation: fadeInUp 0.4s var(--easing) both;
+  }
+  .result-headline {
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: #fff;
+    font-size: 16px;
+  }
+  .result-body {
+    color: #b8c0d4;
+    font-size: 14px;
+    margin-bottom: 14px;
+  }
+  .result-impacts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .impact {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .impact.up { color: var(--good); border-color: rgba(52, 199, 122, 0.4); }
+  .impact.down { color: var(--bad); border-color: rgba(239, 79, 79, 0.4); }
+  .impact.flat { color: var(--text-dim); }
+
+  /* =========================================================
+     BUTTONS
+     ========================================================= */
+  .btn {
+    appearance: none;
+    border: none;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 15px;
+    padding: 14px 26px;
+    border-radius: 12px;
+    color: #fff;
+    background: linear-gradient(135deg, var(--party), var(--party-2));
+    box-shadow: 0 12px 30px -10px var(--party-glow);
+    transition: transform 0.2s var(--easing), box-shadow 0.2s var(--easing), filter 0.2s var(--easing);
+    letter-spacing: 0.3px;
+  }
+  .btn:hover { transform: translateY(-2px); filter: brightness(1.06); }
+  .btn:active { transform: translateY(0); }
+  .btn.ghost {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid rgba(255,255,255,0.15);
+    box-shadow: none;
+  }
+  .btn.ghost:hover {
+    background: rgba(255,255,255,0.05);
+    border-color: var(--party);
+  }
+  .btn.gold {
+    background: linear-gradient(135deg, var(--gold), var(--gold-2));
+    color: #1a1a1a;
+    box-shadow: 0 12px 30px -10px rgba(245, 197, 66, 0.5);
+  }
+
+  /* =========================================================
+     ELECTION NIGHT / RESULT SCREEN
+     ========================================================= */
+  .result-hero {
+    text-align: center;
+    padding: 48px 16px 24px;
+  }
+  .result-banner {
+    display: inline-block;
+    padding: 8px 22px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    color: var(--gold);
+    margin-bottom: 22px;
+    font-weight: 700;
+  }
+  .result-title {
+    font-size: clamp(48px, 8vw, 96px);
+    line-height: 1;
+  }
+  .result-title.win {
+    background: linear-gradient(180deg, var(--gold) 40%, #c9982a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 12px 40px rgba(245,197,66,0.3);
+  }
+  .result-title.loss {
+    background: linear-gradient(180deg, #ffffff 30%, #7b8294 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .result-subtitle {
+    color: var(--text-dim);
+    margin: 16px auto 0;
+    max-width: 600px;
+    font-size: 16px;
+  }
+
+  .scoreboard {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    margin: 40px auto 0;
+    max-width: 760px;
+  }
+  .score-card {
+    padding: 24px;
+    border-radius: var(--radius);
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(8px);
+    text-align: center;
+  }
+  .score-card.you { border-color: var(--party); box-shadow: 0 0 0 1px var(--party); }
+  .score-card.opp { border-color: rgba(255,255,255,0.1); }
+  .score-party-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .score-card.you .score-party-label { color: var(--party-2); }
+  .score-card.opp .score-party-label { color: #aab1c5; }
+  .score-name { font-family: 'Playfair Display', serif; font-size: 22px; margin-bottom: 16px; }
+  .score-electoral {
+    font-size: 64px;
+    font-weight: 900;
+    font-family: 'Playfair Display', serif;
+    line-height: 1;
+  }
+  .score-card.you .score-electoral { color: var(--party-2); }
+  .score-card.opp .score-electoral { color: #c4c9da; }
+  .score-electoral-label {
+    margin-top: 4px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+  }
+
+  .ec-bar {
+    margin: 28px auto 0;
+    max-width: 760px;
+    height: 28px;
+    border-radius: 99px;
+    overflow: hidden;
+    display: flex;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    position: relative;
+  }
+  .ec-fill-you, .ec-fill-opp {
+    height: 100%;
+    transition: width 1.4s var(--easing);
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+  }
+  .ec-fill-you { background: linear-gradient(90deg, var(--party), var(--party-2)); }
+  .ec-fill-opp { background: linear-gradient(90deg, #707788, #aab1c5); justify-content: flex-end; margin-left: auto; }
+  .ec-threshold {
+    position: absolute;
+    top: -6px;
+    bottom: -6px;
+    width: 2px;
+    background: var(--gold);
+    box-shadow: 0 0 8px var(--gold);
+    left: 50%;
+  }
+
+  .recap {
+    margin: 36px auto 0;
+    max-width: 760px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    backdrop-filter: blur(8px);
+  }
+  .recap h3 {
+    font-size: 22px;
+    margin-bottom: 14px;
+    color: var(--gold);
+  }
+  .recap-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .recap-list li {
+    padding: 12px 14px;
+    background: rgba(255,255,255,0.03);
+    border-radius: var(--radius-sm);
+    border-left: 3px solid var(--party);
+    font-size: 14px;
+    color: #cdd3e3;
+  }
+  .recap-list li strong {
+    color: #fff;
+    display: block;
+    margin-bottom: 2px;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+  }
+
+  .actions {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    margin-top: 36px;
+    flex-wrap: wrap;
+  }
+
+  /* Confetti */
+  .confetti-wrap {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 2;
+  }
+  .confetti {
+    position: absolute;
+    top: -20px;
+    width: 10px;
+    height: 18px;
+    opacity: 0.9;
+    transform-origin: center;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0%   { transform: translateY(-10vh) rotate(0deg); }
+    100% { transform: translateY(110vh) rotate(720deg); }
+  }
+
+  /* Responsive */
+  @media (max-width: 760px) {
+    .candidates { grid-template-columns: 1fr; }
+    .hud { grid-template-columns: 1fr; text-align: left; }
+    .stage-pill { text-align: left; }
+    .stats { grid-template-columns: 1fr 1fr 1fr; }
+    .scoreboard { grid-template-columns: 1fr; }
+    .progress-label { display: none; }
+    .progress-line { flex: 1; }
+  }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="confetti-wrap" id="confettiWrap"></div>
+
+<div class="app">
+
+  <!-- ============================================
+       TITLE / CANDIDATE SELECT SCREEN
+       ============================================ -->
+  <section id="screen-title" class="screen active">
+    <div class="title-hero">
+      <div class="title-eyebrow">A Campaign Simulation</div>
+      <h1 class="title-main">Road to the White House</h1>
+      <p class="title-sub">
+        From the primaries to the swing states — every speech, every scandal,
+        every dollar matters. Choose your candidate. Shape your destiny.
+      </p>
+    </div>
+
+    <div class="candidates">
+      <button class="candidate-card rep" data-party="rep" aria-label="Choose Republican candidate">
+        <div class="candidate-emblem">R</div>
+        <div class="candidate-party">Republican Party</div>
+        <h2 class="candidate-name">Senator Jack Harrow</h2>
+        <div class="candidate-tag">Former military officer, Texas heartland conservative.</div>
+        <div class="candidate-traits">
+          <span class="trait">Strong Base</span>
+          <span class="trait">Hawkish</span>
+          <span class="trait">Plain-Spoken</span>
+        </div>
+      </button>
+
+      <button class="candidate-card dem" data-party="dem" aria-label="Choose Democratic candidate">
+        <div class="candidate-emblem">D</div>
+        <div class="candidate-party">Democratic Party</div>
+        <h2 class="candidate-name">Governor Elena Reyes</h2>
+        <div class="candidate-tag">Two-term governor of California, progressive reformer.</div>
+        <div class="candidate-traits">
+          <span class="trait">Charismatic</span>
+          <span class="trait">Policy Wonk</span>
+          <span class="trait">Coalition Builder</span>
+        </div>
+      </button>
+    </div>
+  </section>
+
+  <!-- ============================================
+       CAMPAIGN / DECISION SCREEN
+       ============================================ -->
+  <section id="screen-campaign" class="screen">
+    <div class="hud">
+      <div class="hud-candidate">
+        <div class="hud-emblem" id="hudEmblem">—</div>
+        <div>
+          <div class="hud-name-line" id="hudName">—</div>
+          <div class="hud-party-line" id="hudParty">—</div>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">
+            <span>Approval</span>
+            <span class="stat-delta" id="deltaApproval"></span>
+          </div>
+          <div class="stat-value" id="statApproval">50%</div>
+          <div class="stat-bar"><span id="barApproval" style="width:50%"></span></div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">
+            <span>Funds</span>
+            <span class="stat-delta" id="deltaFunds"></span>
+          </div>
+          <div class="stat-value" id="statFunds">$25M</div>
+          <div class="stat-bar"><span id="barFunds" style="width:25%"></span></div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">
+            <span>Electoral</span>
+            <span class="stat-delta" id="deltaElectoral"></span>
+          </div>
+          <div class="stat-value" id="statElectoral">0</div>
+          <div class="stat-bar"><span id="barElectoral" style="width:0%"></span></div>
+        </div>
+      </div>
+      <div class="stage-pill">
+        <div class="stage-pill-top">Stage</div>
+        <div class="stage-pill-bottom" id="stagePillName">—</div>
+      </div>
+    </div>
+
+    <div class="progress" id="progress"></div>
+
+    <div class="stage-panel">
+      <div class="stage-tag" id="stageTag">Primary</div>
+      <h2 class="event-title" id="eventTitle">—</h2>
+      <p class="event-body" id="eventBody">—</p>
+      <div class="choices" id="choices"></div>
+      <div id="resultArea"></div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       ELECTION RESULT SCREEN
+       ============================================ -->
+  <section id="screen-result" class="screen">
+    <div class="result-hero">
+      <div class="result-banner" id="resultBanner">Election Night</div>
+      <h1 class="result-title" id="resultTitle">—</h1>
+      <p class="result-subtitle" id="resultSubtitle">—</p>
+    </div>
+
+    <div class="scoreboard">
+      <div class="score-card you">
+        <div class="score-party-label" id="youPartyLabel">Your Party</div>
+        <div class="score-name" id="youName">—</div>
+        <div class="score-electoral" id="youEC">0</div>
+        <div class="score-electoral-label">Electoral Votes</div>
+      </div>
+      <div class="score-card opp">
+        <div class="score-party-label" id="oppPartyLabel">Opposition</div>
+        <div class="score-name" id="oppName">—</div>
+        <div class="score-electoral" id="oppEC">0</div>
+        <div class="score-electoral-label">Electoral Votes</div>
+      </div>
+    </div>
+
+    <div class="ec-bar" aria-label="Electoral vote distribution">
+      <div class="ec-fill-you" id="ecFillYou" style="width:0%"></div>
+      <div class="ec-fill-opp" id="ecFillOpp" style="width:0%"></div>
+      <div class="ec-threshold" title="270 to win"></div>
+    </div>
+
+    <div class="recap">
+      <h3>Campaign Recap</h3>
+      <ul class="recap-list" id="recapList"></ul>
+    </div>
+
+    <div class="actions">
+      <button class="btn gold" id="replayBtn">Run Again</button>
+      <button class="btn ghost" id="switchBtn">Switch Parties</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* =================================================================
+   GAME STATE
+   ================================================================= */
+const State = {
+  party: null,            // 'rep' | 'dem'
+  candidate: null,
+  opponent: null,
+  approval: 50,           // 0–100
+  funds: 25,              // millions
+  electoral: 0,           // electoral votes secured along the way (preview)
+  stageIndex: 0,
+  log: [],                // recap entries: {stage, choiceText, outcome}
+};
+
+/* =================================================================
+   CANDIDATES
+   ================================================================= */
+const CANDIDATES = {
+  rep: {
+    party: 'Republican',
+    name: 'Senator Jack Harrow',
+    emblem: 'H',
+    home: 'Texas',
+  },
+  dem: {
+    party: 'Democratic',
+    name: 'Governor Elena Reyes',
+    emblem: 'R',
+    home: 'California',
+  },
+};
+
+/* =================================================================
+   STAGES & EVENTS
+   Each stage has a list of events; one is picked per playthrough.
+   Effects: approval (pp), funds (millions), electoral (preview EVs)
+   ================================================================= */
+const STAGES = [
+  {
+    key: 'primary',
+    name: 'The Primaries',
+    tag: 'Primary Season',
+    events: [
+      {
+        title: 'Iowa Caucus Night',
+        body: 'A surprise rival is surging in rural counties. Your strategists hand you three paths into the first nominating contest.',
+        choices: [
+          {
+            text: 'Run a hopeful, vision-focused stump speech across small towns.',
+            effects: { approval: +6, funds: -2, electoral: +2 },
+            outcomeWin: 'Crowds swell. Local papers crown you the people\'s candidate.',
+            outcomeLose: 'Crowds swell. Local papers crown you the people\'s candidate.'
+          },
+          {
+            text: 'Carpet-bomb the airwaves with attack ads against your rival.',
+            effects: { approval: -3, funds: -6, electoral: +4 },
+            outcomeWin: 'You hammer your rival into single digits — at a cost.'
+          },
+          {
+            text: 'Quietly court party insiders and donor bundlers behind closed doors.',
+            effects: { approval: -1, funds: +8, electoral: +1 },
+            outcomeWin: 'A war chest forms. Activists grumble that you\'ve gone establishment.'
+          }
+        ]
+      },
+      {
+        title: 'A Past Tweet Resurfaces',
+        body: 'A reporter unearths an off-color post you wrote a decade ago. The story will break by morning.',
+        choices: [
+          {
+            text: 'Apologize sincerely on camera within the hour.',
+            effects: { approval: +3, funds: -1, electoral: +1 },
+            outcomeWin: 'Pundits call the apology "presidential." The story dies in 36 hours.'
+          },
+          {
+            text: 'Blame the media and rally your base against the "smear."',
+            effects: { approval: -4, funds: +3, electoral: +2 },
+            outcomeWin: 'Your base erupts in support. Independents recoil.'
+          },
+          {
+            text: 'Stay silent and let surrogates handle it.',
+            effects: { approval: -2, funds: 0, electoral: 0 },
+            outcomeWin: 'The story drags on for a week, slowly fading.'
+          }
+        ]
+      }
+    ]
+  },
+  {
+    key: 'convention',
+    name: 'The Convention',
+    tag: 'Party Convention',
+    events: [
+      {
+        title: 'Choosing a Running Mate',
+        body: 'Your VP pick will define the ticket. Three names sit on the table in your hotel suite.',
+        choices: [
+          {
+            text: 'A youthful swing-state governor with crossover appeal.',
+            effects: { approval: +8, funds: +2, electoral: +6 },
+            outcomeWin: 'The ticket gets a national bump. Battleground polls shift your way.'
+          },
+          {
+            text: 'A seasoned senator who shores up the party base.',
+            effects: { approval: +2, funds: +5, electoral: +3 },
+            outcomeWin: 'Donors love the steady hand. The base feels heard.'
+          },
+          {
+            text: 'A bold outsider businessperson the press will love to cover.',
+            effects: { approval: +4, funds: +8, electoral: -2 },
+            outcomeWin: 'Cable news can\'t stop talking. The opposition feasts on the gaffes.'
+          }
+        ]
+      },
+      {
+        title: 'Your Acceptance Speech',
+        body: 'Tens of millions will be watching live. What\'s the through-line of your nomination speech?',
+        choices: [
+          {
+            text: 'Cast a sweeping, optimistic vision for the next decade.',
+            effects: { approval: +7, funds: +3, electoral: +4 },
+            outcomeWin: 'Commentators compare it to a generation-defining address.'
+          },
+          {
+            text: 'Tear into the incumbent record with surgical precision.',
+            effects: { approval: +1, funds: +4, electoral: +3 },
+            outcomeWin: 'The opposition spends a week on defense. Your base is fired up.'
+          },
+          {
+            text: 'Tell your personal story and connect it to working families.',
+            effects: { approval: +5, funds: +1, electoral: +3 },
+            outcomeWin: 'Voters who didn\'t know you suddenly feel they do.'
+          }
+        ]
+      }
+    ]
+  },
+  {
+    key: 'debates',
+    name: 'The Debates',
+    tag: 'Presidential Debates',
+    events: [
+      {
+        title: 'The First Debate',
+        body: 'The lecterns are set. Tens of millions are watching. What\'s the play tonight?',
+        choices: [
+          {
+            text: 'Stick to policy, talk past your opponent to the cameras.',
+            effects: { approval: +5, funds: +2, electoral: +5 },
+            outcomeWin: 'Voters call you the "adult in the room." Fact-checkers agree.'
+          },
+          {
+            text: 'Provoke your opponent into a loss of composure.',
+            effects: { approval: 0, funds: +1, electoral: +3 },
+            outcomeWin: 'You bait them into a viral meltdown. Some viewers find it ugly.'
+          },
+          {
+            text: 'Play it safe, avoid mistakes, hit memorized lines.',
+            effects: { approval: -2, funds: -1, electoral: +1 },
+            outcomeWin: 'You survive — but the night belongs to no one.'
+          }
+        ]
+      },
+      {
+        title: 'A Question on the Economy',
+        body: 'The moderator hands you a gift: "Are Americans better off than four years ago?"',
+        choices: [
+          {
+            text: 'Lay out a specific 5-point plan with numbers and dates.',
+            effects: { approval: +6, funds: +3, electoral: +5 },
+            outcomeWin: 'Economists are surprised. Suburban voters are intrigued.'
+          },
+          {
+            text: 'Hit a soaring, populist note about kitchen-table costs.',
+            effects: { approval: +4, funds: +5, electoral: +4 },
+            outcomeWin: 'A 10-second clip dominates the next news cycle.'
+          },
+          {
+            text: 'Pivot hard to attacking the other side\'s record.',
+            effects: { approval: -1, funds: +6, electoral: +2 },
+            outcomeWin: 'Donors love the punch. The press calls it a dodge.'
+          }
+        ]
+      }
+    ]
+  },
+  {
+    key: 'swing',
+    name: 'Swing States',
+    tag: 'Battleground Push',
+    events: [
+      {
+        title: 'Pennsylvania Bus Tour',
+        body: 'Pittsburgh to Scranton in 72 hours. Your campaign manager wants you to pick a closing message.',
+        choices: [
+          {
+            text: 'Talk manufacturing, unions, and trade — every county.',
+            effects: { approval: +5, funds: -3, electoral: +12 },
+            outcomeWin: 'Local press eats it up. Internal polls move 3 points.'
+          },
+          {
+            text: 'Focus on suburban Philly with a moderate, security-first pitch.',
+            effects: { approval: +3, funds: -2, electoral: +8 },
+            outcomeWin: 'Suburban women shift your way in the tracking polls.'
+          },
+          {
+            text: 'Run a digital-only blitz and skip the bus.',
+            effects: { approval: -2, funds: +1, electoral: +3 },
+            outcomeWin: 'You save your voice — but the rivals own the local news.'
+          }
+        ]
+      },
+      {
+        title: 'The October Surprise',
+        body: 'A leaked internal memo hits the front page. It paints a less-than-flattering picture of your war room.',
+        choices: [
+          {
+            text: 'Hold a candid press conference and answer every question.',
+            effects: { approval: +4, funds: -1, electoral: +6 },
+            outcomeWin: 'You blunt the story by Friday and reset the narrative.'
+          },
+          {
+            text: 'Counter-leak a damaging memo about your opponent.',
+            effects: { approval: -3, funds: 0, electoral: +5 },
+            outcomeWin: 'A messy week. Your opponent bleeds, but so do you.'
+          },
+          {
+            text: 'Refuse to engage, keep stumping in swing states.',
+            effects: { approval: -2, funds: +2, electoral: +3 },
+            outcomeWin: 'The story lingers — but you hold ground in Wisconsin.'
+          }
+        ]
+      }
+    ]
+  },
+  {
+    key: 'ground',
+    name: 'Ground Game',
+    tag: 'Get Out The Vote',
+    events: [
+      {
+        title: 'Where Does the Final Ad Buy Go?',
+        body: 'You have $40M left and three places to spend it. Pick one.',
+        choices: [
+          {
+            text: 'Saturate Michigan, Wisconsin, and Pennsylvania.',
+            effects: { approval: +3, funds: -10, electoral: +14 },
+            outcomeWin: 'The Blue Wall feels every breath of your campaign.'
+          },
+          {
+            text: 'Open a new front in Arizona, Nevada, and Georgia.',
+            effects: { approval: +2, funds: -10, electoral: +12 },
+            outcomeWin: 'The Sun Belt suddenly looks competitive.'
+          },
+          {
+            text: 'Bank the cash and pour it into door-knocking field offices.',
+            effects: { approval: +6, funds: -4, electoral: +9 },
+            outcomeWin: 'Your volunteers knock a record number of doors.'
+          }
+        ]
+      },
+      {
+        title: 'Election Eve Rally',
+        body: 'It\'s the final night. The lights are on. The arena is packed. What\'s the closing message?',
+        choices: [
+          {
+            text: 'A unifying message: "We are one country."',
+            effects: { approval: +6, funds: 0, electoral: +9 },
+            outcomeWin: 'Independent voters take a last, long look at you — and like it.'
+          },
+          {
+            text: 'A blistering attack on the other side\'s closing pitch.',
+            effects: { approval: 0, funds: 0, electoral: +7 },
+            outcomeWin: 'Your base is on fire. The middle tunes you out.'
+          },
+          {
+            text: 'A deeply personal speech about why you got into this.',
+            effects: { approval: +5, funds: 0, electoral: +8 },
+            outcomeWin: 'Strangers in the crowd cry. Cable news plays it on loop.'
+          }
+        ]
+      }
+    ]
+  },
+  {
+    key: 'election',
+    name: 'Election Night',
+    tag: 'Election Night',
+    // The "election" stage is the result calculation — no events.
+    events: []
+  }
+];
+
+const OPPONENT_NAMES = {
+  rep: 'Governor Elena Reyes',
+  dem: 'Senator Jack Harrow',
+};
+
+const TOTAL_ELECTORAL = 538;
+const WIN_THRESHOLD = 270;
+
+/* =================================================================
+   DOM HELPERS
+   ================================================================= */
+const $ = (id) => document.getElementById(id);
+const screens = {
+  title: $('screen-title'),
+  campaign: $('screen-campaign'),
+  result: $('screen-result'),
+};
+
+function showScreen(name) {
+  Object.values(screens).forEach(s => s.classList.remove('active'));
+  screens[name].classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* =================================================================
+   STAT RENDERING + DELTAS
+   ================================================================= */
+function renderStats(deltas = null) {
+  // approval (0-100)
+  const a = clamp(State.approval, 0, 100);
+  $('statApproval').textContent = `${Math.round(a)}%`;
+  $('barApproval').style.width = `${a}%`;
+
+  // funds (0-100 millions for the bar; cap visually at 100)
+  const f = Math.max(0, State.funds);
+  $('statFunds').textContent = `$${Math.round(f)}M`;
+  $('barFunds').style.width = `${clamp(f, 0, 100)}%`;
+
+  // electoral (cap visually at 270 for the preview bar)
+  const e = Math.max(0, State.electoral);
+  $('statElectoral').textContent = `${Math.round(e)}`;
+  $('barElectoral').style.width = `${clamp((e / WIN_THRESHOLD) * 100, 0, 100)}%`;
+
+  if (deltas) {
+    flashDelta('deltaApproval', deltas.approval, 'pp');
+    flashDelta('deltaFunds', deltas.funds, '$M');
+    flashDelta('deltaElectoral', deltas.electoral, 'EV');
+  }
+}
+
+function flashDelta(elId, value, unit) {
+  const el = $(elId);
+  if (!value) {
+    el.textContent = '';
+    el.className = 'stat-delta';
+    return;
+  }
+  const sign = value > 0 ? '+' : '';
+  el.textContent = `${sign}${value} ${unit}`;
+  el.className = `stat-delta show ${value > 0 ? 'up' : 'down'}`;
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
+
+/* =================================================================
+   PROGRESS RENDERING
+   ================================================================= */
+function renderProgress() {
+  const root = $('progress');
+  root.innerHTML = '';
+  STAGES.forEach((stage, i) => {
+    const step = document.createElement('div');
+    step.className = 'progress-step';
+    if (i < State.stageIndex) step.classList.add('done');
+    if (i === State.stageIndex) step.classList.add('current');
+
+    const dot = document.createElement('div');
+    dot.className = 'progress-dot';
+    dot.textContent = i + 1;
+
+    const lbl = document.createElement('div');
+    lbl.className = 'progress-label';
+    lbl.textContent = stage.name;
+
+    step.appendChild(dot);
+    step.appendChild(lbl);
+    root.appendChild(step);
+
+    if (i < STAGES.length - 1) {
+      const line = document.createElement('div');
+      line.className = 'progress-line';
+      if (i < State.stageIndex) line.classList.add('filled');
+      root.appendChild(line);
+    }
+  });
+}
+
+/* =================================================================
+   CANDIDATE / HUD INIT
+   ================================================================= */
+function chooseParty(party) {
+  State.party = party;
+  State.candidate = CANDIDATES[party];
+  State.opponent = OPPONENT_NAMES[party];
+  document.body.classList.remove('party-rep', 'party-dem');
+  document.body.classList.add(`party-${party}`);
+
+  $('hudEmblem').textContent = State.candidate.emblem;
+  $('hudName').textContent = State.candidate.name;
+  $('hudParty').textContent = `${State.candidate.party} Nominee`;
+
+  renderStats();
+  renderProgress();
+  loadStage();
+  showScreen('campaign');
+}
+
+/* =================================================================
+   STAGE & EVENT LOGIC
+   ================================================================= */
+function loadStage() {
+  const stage = STAGES[State.stageIndex];
+  $('stagePillName').textContent = stage.name;
+  $('stageTag').textContent = stage.tag;
+
+  // Election Night is computed, not played.
+  if (stage.key === 'election') {
+    runElection();
+    return;
+  }
+
+  // Pick a random event from this stage.
+  const event = stage.events[Math.floor(Math.random() * stage.events.length)];
+  State._currentEvent = event;
+
+  $('eventTitle').textContent = event.title;
+  $('eventBody').textContent = event.body;
+
+  const choicesEl = $('choices');
+  choicesEl.innerHTML = '';
+  $('resultArea').innerHTML = '';
+
+  event.choices.forEach((choice, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice';
+    btn.innerHTML = `
+      <span class="choice-letter">${String.fromCharCode(65 + i)}</span>
+      <span class="choice-text">${choice.text}</span>
+    `;
+    btn.addEventListener('click', () => pickChoice(i));
+    choicesEl.appendChild(btn);
+  });
+}
+
+function pickChoice(index) {
+  const event = State._currentEvent;
+  const choice = event.choices[index];
+
+  // Apply effects.
+  State.approval = clamp(State.approval + choice.effects.approval, 0, 100);
+  State.funds = Math.max(0, State.funds + choice.effects.funds);
+  State.electoral = Math.max(0, State.electoral + choice.effects.electoral);
+
+  // Visual: mark selected, disable others.
+  const buttons = document.querySelectorAll('#choices .choice');
+  buttons.forEach((b, i) => {
+    b.disabled = true;
+    if (i === index) b.classList.add('selected');
+  });
+
+  renderStats(choice.effects);
+
+  // Log for recap.
+  State.log.push({
+    stage: STAGES[State.stageIndex].name,
+    choice: choice.text,
+    outcome: choice.outcomeWin,
+  });
+
+  // Show result card.
+  showResult(choice);
+}
+
+function showResult(choice) {
+  const area = $('resultArea');
+  const impacts = renderImpacts(choice.effects);
+  const isLast = State.stageIndex >= STAGES.length - 2; // next click goes to election
+  area.innerHTML = `
+    <div class="result-card">
+      <div class="result-headline">${choice.outcomeWin}</div>
+      <div class="result-impacts">${impacts}</div>
+      <button class="btn" id="nextBtn">${isLast ? 'Election Night ›' : 'Continue ›'}</button>
+    </div>
+  `;
+  $('nextBtn').addEventListener('click', advanceStage);
+}
+
+function renderImpacts(effects) {
+  const parts = [];
+  const map = [
+    { key: 'approval', label: 'Approval', unit: 'pp' },
+    { key: 'funds',    label: 'Funds',    unit: '$M' },
+    { key: 'electoral', label: 'Momentum', unit: 'EV' }
+  ];
+  map.forEach(m => {
+    const v = effects[m.key];
+    if (!v) {
+      parts.push(`<span class="impact flat">${m.label} —</span>`);
+    } else {
+      const cls = v > 0 ? 'up' : 'down';
+      const sign = v > 0 ? '+' : '';
+      parts.push(`<span class="impact ${cls}">${m.label} ${sign}${v} ${m.unit}</span>`);
+    }
+  });
+  return parts.join('');
+}
+
+function advanceStage() {
+  State.stageIndex += 1;
+  renderProgress();
+  loadStage();
+}
+
+/* =================================================================
+   ELECTION NIGHT (RESULT) LOGIC
+   =================================================================
+   Final electoral votes = base from "momentum" + bonus from
+   approval rating + small bonus from leftover funds, clamped.
+*/
+function computeFinalElectoral() {
+  // Player's momentum (capped) becomes the floor of their EVs.
+  const momentumFloor = Math.min(State.electoral, 220);
+  // Approval contributes up to ~180 EVs at 100% approval.
+  const approvalBoost = Math.round((State.approval / 100) * 180);
+  // Remaining funds buy late ad blitz: up to ~40 EVs.
+  const fundsBoost = Math.round(Math.min(State.funds, 80) * 0.5);
+
+  let player = momentumFloor + approvalBoost + fundsBoost;
+  // Small random ±15 swing for drama.
+  player += Math.round((Math.random() * 30) - 15);
+  player = clamp(player, 60, 478);
+
+  const opponent = TOTAL_ELECTORAL - player;
+  return { player, opponent };
+}
+
+function runElection() {
+  const { player, opponent } = computeFinalElectoral();
+  const won = player >= WIN_THRESHOLD;
+
+  // Populate result screen.
+  const c = State.candidate;
+  const oppParty = State.party === 'rep' ? 'Democratic' : 'Republican';
+  $('youPartyLabel').textContent = `${c.party} Nominee`;
+  $('youName').textContent = c.name;
+  $('youEC').textContent = '0';
+
+  $('oppPartyLabel').textContent = `${oppParty} Nominee`;
+  $('oppName').textContent = State.opponent;
+  $('oppEC').textContent = '0';
+
+  if (won) {
+    $('resultBanner').textContent = 'Projected Winner';
+    $('resultTitle').textContent = 'YOU WIN';
+    $('resultTitle').className = 'result-title win';
+    $('resultSubtitle').textContent =
+      `${c.name} has been projected as the 47th President of the United States.`;
+  } else {
+    $('resultBanner').textContent = 'Election Called';
+    $('resultTitle').textContent = 'YOU LOSE';
+    $('resultTitle').className = 'result-title loss';
+    $('resultSubtitle').textContent =
+      `${State.opponent} has been projected as the next President. ${c.name} concedes in a gracious speech.`;
+  }
+
+  // EC bar
+  const youPct = (player / TOTAL_ELECTORAL) * 100;
+  const oppPct = 100 - youPct;
+  $('ecFillYou').textContent = `${player} EV`;
+  $('ecFillOpp').textContent = `${opponent} EV`;
+
+  // Recap
+  const list = $('recapList');
+  list.innerHTML = '';
+  State.log.forEach(entry => {
+    const li = document.createElement('li');
+    li.innerHTML = `<strong>${entry.stage}</strong>${entry.choice}<br><em style="color:#9aa3b8">${entry.outcome}</em>`;
+    list.appendChild(li);
+  });
+
+  showScreen('result');
+
+  // Animate after a beat.
+  setTimeout(() => {
+    $('ecFillYou').style.width = `${youPct}%`;
+    $('ecFillOpp').style.width = `${oppPct}%`;
+    animateNumber($('youEC'), 0, player, 1400);
+    animateNumber($('oppEC'), 0, opponent, 1400);
+    if (won) launchConfetti();
+  }, 200);
+}
+
+function animateNumber(el, from, to, duration) {
+  const start = performance.now();
+  function tick(now) {
+    const t = clamp((now - start) / duration, 0, 1);
+    // ease-out
+    const eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = Math.round(from + (to - from) * eased);
+    if (t < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+/* =================================================================
+   CONFETTI
+   ================================================================= */
+function launchConfetti() {
+  const wrap = $('confettiWrap');
+  wrap.innerHTML = '';
+  const colors = State.party === 'rep'
+    ? ['#dc2626', '#f87171', '#ffffff', '#f5c542']
+    : ['#2563eb', '#60a5fa', '#ffffff', '#f5c542'];
+  for (let i = 0; i < 120; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.animationDuration = (2.4 + Math.random() * 2.4) + 's';
+    c.style.animationDelay = (Math.random() * 0.8) + 's';
+    c.style.transform = `rotate(${Math.random() * 360}deg)`;
+    wrap.appendChild(c);
+  }
+  // Clean up after a few seconds.
+  setTimeout(() => { wrap.innerHTML = ''; }, 6000);
+}
+
+/* =================================================================
+   RESET / REPLAY
+   ================================================================= */
+function resetState(keepParty = false) {
+  const party = keepParty ? State.party : null;
+  State.party = party;
+  State.candidate = party ? CANDIDATES[party] : null;
+  State.opponent = party ? OPPONENT_NAMES[party] : null;
+  State.approval = 50;
+  State.funds = 25;
+  State.electoral = 0;
+  State.stageIndex = 0;
+  State.log = [];
+  State._currentEvent = null;
+}
+
+/* =================================================================
+   WIRE UP
+   ================================================================= */
+document.querySelectorAll('.candidate-card').forEach(card => {
+  card.addEventListener('click', () => {
+    chooseParty(card.dataset.party);
+  });
+});
+
+$('replayBtn').addEventListener('click', () => {
+  resetState(true);
+  renderStats();
+  renderProgress();
+  loadStage();
+  showScreen('campaign');
+});
+
+$('switchBtn').addEventListener('click', () => {
+  resetState(false);
+  document.body.classList.remove('party-rep', 'party-dem');
+  showScreen('title');
+});
+</script>
+</body>
+</html>
